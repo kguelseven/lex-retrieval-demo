@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Testfixture, kein echtes Recht. Drei stark gekuerzte Artikel im Aufbau eines
+  Fedlex Akoma Ntoso Exports, genug um Parser, Ingest, beide Suchpfade und die
+  Fusion durchzuspielen.
+-->
+<akomaNtoso xmlns="http://docs.oasis-open.org/legaldocml/ns/akn/3.0">
+  <act name="dsg">
+    <meta>
+      <identification source="#fedlex">
+        <FRBRWork>
+          <FRBRthis value="/eli/cc/2022/491/de/!main"/>
+          <FRBRuri value="/eli/cc/2022/491"/>
+          <FRBRnumber value="235.1"/>
+        </FRBRWork>
+        <FRBRExpression>
+          <FRBRuri value="/eli/cc/2022/491/de"/>
+        </FRBRExpression>
+      </identification>
+    </meta>
+    <body>
+      <chapter eId="chap_4">
+        <num>4. Kapitel</num>
+        <heading>Pflichten des Verantwortlichen</heading>
+
+        <article eId="art_24">
+          <num>Art. 24</num>
+          <heading>Meldung von Verletzungen der Datensicherheit</heading>
+          <paragraph eId="art_24/para_1">
+            <num>1</num>
+            <content>
+              <p>Der Verantwortliche meldet dem Eidgenoessischen Datenschutz- und
+              Oeffentlichkeitsbeauftragten so rasch als moeglich eine Verletzung der
+              Datensicherheit, die voraussichtlich zu einem hohen Risiko fuer die
+              Persoenlichkeit oder die Grundrechte der betroffenen Person fuehrt.<authorialNote>
+              Fussnote, die nicht in den Index gehoert.</authorialNote></p>
+            </content>
+          </paragraph>
+          <paragraph eId="art_24/para_4">
+            <num>4</num>
+            <content>
+              <p>Der Verantwortliche informiert die betroffene Person, wenn es zu ihrem
+              Schutz erforderlich ist oder der Beauftragte es verlangt.</p>
+            </content>
+          </paragraph>
+          <!-- Nachtraeglich eingefuegter Absatz. Sein Label darf nicht mit para_4
+               zusammenfallen, sonst ueberschreibt der Ingest den einen mit dem anderen. -->
+          <paragraph eId="art_24/para_4_bis">
+            <num>4bis</num>
+            <content>
+              <p>Die Meldung erfolgt schriftlich.</p>
+            </content>
+          </paragraph>
+        </article>
+
+        <article eId="art_31">
+          <num>Art. 31</num>
+          <heading>Rechtfertigungsgruende</heading>
+          <paragraph eId="art_31/para_2">
+            <num>2</num>
+            <content>
+              <p>Der Arbeitgeber darf Daten ueber die Arbeitnehmerin oder den Arbeitnehmer
+              nur bearbeiten, soweit sie deren Eignung fuer das Arbeitsverhaeltnis betreffen
+              oder zur Durchfuehrung des Arbeitsvertrages erforderlich sind.</p>
+            </content>
+          </paragraph>
+        </article>
+
+        <article eId="art_32">
+          <num>Art. 32</num>
+          <heading>Anspruch auf Berichtigung und Loeschung</heading>
+          <paragraph eId="art_32/para_2">
+            <num>2</num>
+            <content>
+              <p>Die betroffene Person kann verlangen, dass die sie betreffenden
+              Personendaten geloescht oder vernichtet werden.</p>
+            </content>
+          </paragraph>
+        </article>
+        <!-- Nachtraeglich eingefuegter Artikel: die Nummer steckt in zwei Elementen und
+             traegt die Aenderungshistorie als Fussnote. Weder das eine noch das andere
+             darf in Nummer und Ueberschrift landen. -->
+        <article eId="art_32_a">
+          <num>Art. 32<i>a</i><authorialNote>Eingefuegt durch Ziff. I des BG vom 1. Januar
+          2024, in Kraft seit 1. Juli 2024.</authorialNote></num>
+          <heading>Auskunft ueber die Herkunft</heading>
+          <paragraph eId="art_32_a/para">
+            <content>
+              <p>Die betroffene Person kann verlangen, dass ihr die Herkunft der Daten
+              mitgeteilt wird.</p>
+            </content>
+          </paragraph>
+        </article>
+      </chapter>
+    </body>
+  </act>
+  <!-- Anhang: eigenes Dokument, keine Artikel, sondern eine Ebene. -->
+  <doc name="annex">
+    <mainBody>
+      <level eId="annex_1/lvl_u1">
+        <heading>Staaten mit einem angemessenen Datenschutz</heading>
+        <content>
+          <p>Deutschland, Kanada, Uruguay.</p>
+        </content>
+      </level>
+    </mainBody>
+  </doc>
+</akomaNtoso>

@@ -1,0 +1,367 @@
+# Evaluationsgoldset für LexSearch.
+#
+# Regeln, damit die Messung etwas aussagt:
+#   - Fragen in Laienvokabular stellen. Wer die Gesetzesbegriffe in der Frage
+#     wiederholt, misst nur noch, ob Volltextsuche funktioniert.
+#   - Nur fragen, was im Korpus auch geregelt ist. Das Arbeitsverhältnis steht in
+#     Art. 328b OR, nicht im DSG: zu solchen Fragen ist jede Rangliste Zufall und die
+#     Metrik misst nichts.
+#   - Umlaute schreiben, nicht ae/oe/ue. In der Keyword-Spalte findet "Loeschung"
+#     null Absätze, "Löschung" fünf.
+#   - grade 2: der Absatz beantwortet die Frage direkt.
+#     grade 1: der Absatz ist verwandt und wäre als Kontext nützlich.
+#     Nicht aufgeführte Absätze gelten als nicht relevant.
+#   - Labels sind sprachneutral: <SR>/<artikel-eid>[/abs_<nr>].
+#     `python eval/run_eval.py --validate` prüft, dass jedes Label existiert.
+#
+# ---------------------------------------------------------------------------
+# So prüfst du diese Datei
+#
+# Die Labels sind Vorschläge, abgeleitet aus dem Wortlaut der Absätze, nicht aus dem,
+# was die Suche heute liefert. Das ist Absicht: wer die Musterlösung an die Ergebnisse
+# anpasst, misst das System gegen sich selbst.
+#
+#   1. Einträge mit einem "GEPRÜFT" darüber sind entschieden. Dort folgt die Antwort
+#      nicht allein aus dem Text, daneben steht, wie entschieden wurde und warum.
+#   2. Bei allen anderen genügt eine Stichprobe: Label in die Suchmaske tippen, im
+#      Treffer über das Zitat fahren, der Hover zeigt den ganzen Absatz. Immer den
+#      ganzen Artikel lesen, die Ausnahmen stehen meist in einem späteren Absatz.
+#   3. Fehlt dir ein naheliegender Absatz, ergänze ihn mit grade 1. Zu wenige Labels
+#      bestrafen richtige Treffer.
+#
+# Dass ein Label in den Suchresultaten nicht auftaucht, ist kein Grund es zu streichen.
+# Genau das ist die Messung.
+#
+# Wortüberschneidung, gemessen als Lexeme der Frage gegen den tsvector des grade-2-Ziels:
+# 21 der 30 Fragen haben null gemeinsame Wörter mit ihrer Antwort, die Keyword-Spalte
+# kann sie also gar nicht lösen. Die übrigen neun teilen ein oder zwei Wörter:
+# q14 zwei von vier, q03 und q12 zwei von sechs beziehungsweise sieben, q01, q04, q11,
+# q19, q23 und q29 je eines. Diese Mischung ist Absicht. Hätten alle Fragen null
+# Überschneidung, wäre die Keyword-Spalte von vornherein chancenlos und der Vergleich
+# gestellt.
+#
+# Was daraus folgt, damit es niemand ein zweites Mal ausprobiert
+#
+# Bei 16 der 30 Fragen matcht die Keyword-Spalte kein einziges relevantes Ziel. Diese
+# Fragen sind für jedes Rankingverfahren unerreichbar, die Obergrenze dieses Sets liegt
+# damit bei rund 0.367 nDCG@10 und nicht bei 1.0. Wer die Spalte hier tunt, tunt gegen
+# eine Wand. Gemessen und verworfen wurde deshalb:
+#
+#   - ein zweiter tsvector mit `simple`, also ohne Stemming: 0.045 statt 0.069, weil
+#     `simple` auch keine Stoppwörter kennt und dann jeder Absatz matcht. Mit deutscher
+#     Stoppwortliste, aber ohne Stemming: 0.070, also kein Unterschied.
+#   - BM25 statt ts_rank_cd: hier nur 0.081. Übernommen wurde es trotzdem, aber wegen
+#     data/goldset-fachbegriffe.yaml, wo es 0.497 auf 0.797 hebt. Der Unterschied
+#     zwischen den beiden Zahlen ist genau der Grund, warum es zwei Sets gibt.
+# ---------------------------------------------------------------------------
+
+# --- Bekanntgabe ins Ausland ------------------------------------------------
+
+- id: q01
+  query: Wann darf man Daten ins Ausland senden?
+  relevant:
+    - label: 235.1/art_16/abs_1
+      grade: 2
+    - label: 235.1/art_16/abs_2
+      grade: 1
+
+- id: q02
+  query: Darf ich Kundendaten auf einem Server in den USA speichern?
+  relevant:
+    - label: 235.1/art_16/abs_1
+      grade: 2
+    - label: 235.11/annex_1/lvl_u1   # Länderliste, die Vereinigten Staaten mit Vorbehalt
+      grade: 1
+    - label: 235.1/art_16/abs_2
+      grade: 1
+
+- id: q03
+  query: Gibt es eine Liste mit Ländern in die man Daten schicken darf?
+  relevant:
+    - label: 235.11/annex_1/lvl_u1
+      grade: 2
+    - label: 235.1/art_16/abs_1
+      grade: 1
+    - label: 235.11/art_8/abs_1      # wie die Liste zustande kommt
+      grade: 1
+
+- id: q04
+  query: Mein Kunde ist einverstanden, darf ich seine Daten trotzdem in ein unsicheres Land schicken?
+  relevant:
+    - label: 235.1/art_17/abs_1      # Ausnahmen, lit. a ausdrückliche Einwilligung
+      grade: 2
+    - label: 235.1/art_16/abs_2
+      grade: 1
+
+# --- Protokollierung --------------------------------------------------------
+
+# GEPRÜFT 2026-08-09: Absatz 2 gilt nur für Bundesorgane, Absatz 1 auch für Private,
+# aber erst wenn vorbeugende Massnahmen den Datenschutz nicht sicherstellen können. Die
+# Frage bleibt bewusst rollenneutral, beide Absätze zählen als grade 2.
+- id: q05
+  query: Muss ich aufzeichnen wer bei uns eine Kundendatei geöffnet hat?
+  relevant:
+    - label: 235.11/art_4/abs_2
+      grade: 2
+    - label: 235.11/art_4/abs_1
+      grade: 2
+    - label: 235.11/art_4/abs_3
+      grade: 1
+
+- id: q06
+  query: Was muss festgehalten werden wenn jemand einen Datensatz ändert?
+  relevant:
+    - label: 235.11/art_4/abs_4      # Identität, Art, Datum, Uhrzeit
+      grade: 2
+    - label: 235.11/art_4/abs_3
+      grade: 1
+
+- id: q07
+  query: Wie lange muss ich solche Aufzeichnungen aufbewahren?
+  relevant:
+    - label: 235.11/art_4/abs_5      # mindestens ein Jahr, getrennt vom System
+      grade: 2
+
+# --- Auskunft ---------------------------------------------------------------
+
+- id: q08
+  query: Kann ich von einer Firma erfahren ob sie etwas über mich gespeichert hat?
+  relevant:
+    - label: 235.1/art_25/abs_1
+      grade: 2
+    - label: 235.1/art_25/abs_2
+      grade: 1
+    - label: 235.11/art_16/abs_1     # Begehren grundsätzlich schriftlich
+      grade: 1
+
+- id: q09
+  query: Wie lange darf sich eine Firma Zeit lassen bis sie mir antwortet?
+  relevant:
+    - label: 235.11/art_18/abs_1     # 30 Tage
+      grade: 2
+    - label: 235.11/art_18/abs_2
+      grade: 1
+
+# Fragt bewusst nur nach den Kosten. Die frühere Fassung, "Kostet es mich etwas wenn ich
+# wissen will was über mich gespeichert ist", stellte zwei Fragen auf einmal und wurde
+# deshalb vom Auskunftsrecht in Art. 25 DSG angezogen statt von der Kostenregel.
+- id: q10
+  query: Darf eine Firma für eine Auskunft Geld verlangen?
+  relevant:
+    - label: 235.11/art_19/abs_1     # Beteiligung nur bei unverhältnismässigem Aufwand
+      grade: 2
+    - label: 235.11/art_19/abs_2     # höchstens 300 Franken
+      grade: 1
+
+- id: q11
+  query: Darf mir eine Firma die Antwort einfach verweigern?
+  relevant:
+    - label: 235.1/art_26/abs_1
+      grade: 2
+    - label: 235.1/art_26/abs_2
+      grade: 1
+    - label: 235.1/art_26/abs_4      # sie muss begründen
+      grade: 1
+
+- id: q12
+  query: An wen wende ich mich wenn mehrere Firmen gemeinsam meine Daten verwenden?
+  relevant:
+    - label: 235.11/art_17/abs_1
+      grade: 2
+
+# --- Herausgabe und Übertragung ---------------------------------------------
+
+- id: q13
+  query: Kann ich meine Daten mitnehmen wenn ich zu einem anderen Anbieter wechsle?
+  relevant:
+    - label: 235.1/art_28/abs_2      # Übertragung an einen anderen Verantwortlichen
+      grade: 2
+    - label: 235.1/art_28/abs_1
+      grade: 2
+    - label: 235.1/art_28/abs_3      # kostenlos
+      grade: 1
+
+# --- Berichtigung und Vernichtung -------------------------------------------
+
+- id: q14
+  query: Kann ich verlangen dass eine Firma alles löscht was sie über mich hat?
+  relevant:
+    - label: 235.1/art_32/abs_2      # lit. c, vor Gericht durchsetzbar
+      grade: 2
+    - label: 235.1/art_6/abs_4
+      grade: 1
+
+- id: q15
+  query: Was kann ich tun wenn über mich etwas Falsches gespeichert ist?
+  relevant:
+    - label: 235.1/art_32/abs_1
+      grade: 2
+    - label: 235.1/art_6/abs_5
+      grade: 1
+
+# GEPRÜFT 2026-08-09: Nullzeile, aber das Label stimmt. Das Ziel steht semantisch auf
+# Rang 12, also knapp ausserhalb von @10. Der Absatz beginnt mit dem Pronomen "Sie", sein
+# Bezug steht in Absatz 1, und er nennt weder Daten noch Firma. Keyword findet 36 Absätze,
+# darunter keinen richtigen, und drückt das Ziel im Hybrid auf Rang 45.
+- id: q16
+  query: Wann muss eine Firma Daten von sich aus wegwerfen?
+  relevant:
+    - label: 235.1/art_6/abs_4       # sobald zum Zweck nicht mehr erforderlich
+      grade: 2
+
+# --- Verletzung der Datensicherheit -----------------------------------------
+
+- id: q17
+  query: Was passiert wenn meine Daten gestohlen werden?
+  relevant:
+    - label: 235.1/art_24/abs_1
+      grade: 2
+    - label: 235.1/art_24/abs_4
+      grade: 1
+
+- id: q18
+  query: Wir wurden gehackt, muss ich das jemandem sagen?
+  relevant:
+    - label: 235.1/art_24/abs_1
+      grade: 2
+    - label: 235.1/art_24/abs_2      # was die Meldung enthalten muss
+      grade: 1
+    - label: 235.11/art_15/abs_1
+      grade: 1
+
+- id: q19
+  query: Muss ich die betroffenen Kunden auch selbst benachrichtigen?
+  relevant:
+    - label: 235.1/art_24/abs_4
+      grade: 2
+    - label: 235.11/art_15/abs_3     # in einfacher und verständlicher Sprache
+      grade: 1
+
+# --- Information bei der Beschaffung ----------------------------------------
+
+- id: q20
+  query: Muss ich meinen Kunden sagen dass ich etwas über sie sammle?
+  relevant:
+    - label: 235.1/art_19/abs_1
+      grade: 2
+    - label: 235.1/art_19/abs_2
+      grade: 1
+    - label: 235.11/art_13/abs_1     # präzise, transparent, leicht zugänglich
+      grade: 1
+
+- id: q21
+  query: Ich habe die Adressen zugekauft, muss ich die Leute trotzdem benachrichtigen?
+  relevant:
+    - label: 235.1/art_19/abs_3
+      grade: 2
+    - label: 235.1/art_19/abs_5      # spätestens einen Monat danach
+      grade: 1
+    - label: 235.1/art_20/abs_2      # Ausnahmen, wenn nicht bei der Person beschafft
+      grade: 1
+
+# --- Automatisierte Entscheidung --------------------------------------------
+
+# GEPRÜFT 2026-08-09: Nullzeile, aber das Label stimmt. Das Ziel steht semantisch auf
+# Rang 15, Absatz 2 auf Rang 30. Keyword findet null Absätze, die Laienwörter Computer
+# und Kreditantrag kommen im Korpus nicht vor. Hybrid ist hier gleich Semantisch.
+- id: q22
+  query: Ein Computer hat meinen Kreditantrag abgelehnt, muss man mir das sagen?
+  relevant:
+    - label: 235.1/art_21/abs_1
+      grade: 2
+    - label: 235.1/art_21/abs_2      # Standpunkt darlegen, Überprüfung verlangen
+      grade: 1
+
+# --- Grundsätze und Einwilligung --------------------------------------------
+
+- id: q23
+  query: Brauche ich für Angaben zur Gesundheit eine besondere Zustimmung?
+  relevant:
+    - label: 235.1/art_6/abs_7       # ausdrückliche Einwilligung
+      grade: 2
+    - label: 235.1/art_6/abs_6       # wann eine Einwilligung überhaupt gültig ist
+      grade: 1
+
+# GEPRÜFT 2026-08-09: Nullzeile, aber das Label stimmt. Die Zweckbindung steht semantisch
+# auf Rang 20, der allgemeine Absatz 2 abgeschlagen auf Rang 231, was für einen
+# grade-1-Kontext vertretbar ist. Keyword findet 24 Absätze, darunter keinen richtigen,
+# und drückt das Ziel im Hybrid auf Rang 43.
+- id: q24
+  query: Darf ich Angaben die ich für den Versand erhoben habe später für Werbung nutzen?
+  relevant:
+    - label: 235.1/art_6/abs_3       # Zweckbindung
+      grade: 2
+    - label: 235.1/art_6/abs_2
+      grade: 1
+
+# --- Auslagerung ------------------------------------------------------------
+
+- id: q25
+  query: Darf ich die Verarbeitung an einen externen Dienstleister abgeben?
+  relevant:
+    - label: 235.1/art_9/abs_1
+      grade: 2
+    - label: 235.1/art_9/abs_2
+      grade: 1
+    - label: 235.1/art_9/abs_3      # Weitergabe an einen Dritten nur mit Genehmigung
+      grade: 1
+
+# --- Verzeichnis, Folgenabschätzung, Berater --------------------------------
+
+- id: q26
+  query: Muss auch ein kleiner Betrieb aufschreiben was er mit Daten macht?
+  relevant:
+    - label: 235.11/art_24/abs_1     # Ausnahme unter 250 Mitarbeitenden
+      grade: 2
+    - label: 235.1/art_12/abs_1
+      grade: 2
+    - label: 235.1/art_12/abs_5
+      grade: 1
+
+- id: q27
+  query: Wann muss ich ein Vorhaben vorher auf Risiken abklopfen?
+  relevant:
+    - label: 235.1/art_22/abs_1
+      grade: 2
+    - label: 235.1/art_22/abs_2      # woraus sich das hohe Risiko ergibt
+      grade: 1
+    - label: 235.1/art_23/abs_1      # wenn das Risiko bleibt, zum EDÖB
+      grade: 1
+
+# GEPRÜFT 2026-08-09: Für private Firmen ist die Ernennung freiwillig ("können
+# ernennen"), für Bundesorgane zwingend nach DSV Art. 25. Beide Rollen gelten als
+# richtig, darum bleibt DSG Art. 10 Abs. 1 bei grade 2 und die DSV-Absätze bei grade 1.
+- id: q28
+  query: Muss ich bei uns im Betrieb jemanden für Datenschutz benennen?
+  relevant:
+    - label: 235.1/art_10/abs_1
+      grade: 2
+    - label: 235.11/art_25/abs_1     # Bundesorgane müssen
+      grade: 1
+    - label: 235.11/art_23/abs_1     # was der Verantwortliche bereitstellen muss
+      grade: 1
+
+# --- Sicherheit und Folgen --------------------------------------------------
+
+- id: q29
+  query: Was muss ich technisch tun damit niemand Unbefugtes an die Daten kommt?
+  relevant:
+    - label: 235.1/art_8/abs_1
+      grade: 2
+    - label: 235.11/art_3/abs_1      # Vertraulichkeit, konkrete Massnahmen
+      grade: 1
+    - label: 235.1/art_7/abs_1       # eingebauter Schutz
+      grade: 1
+
+# GEPRÜFT 2026-08-09: Die Frage bleibt absichtlich offen. Das DSG kennt zwei getrennte
+# Folgen, die Verwaltungsmassnahme des EDÖB und die Busse gegen die verantwortliche
+# Privatperson. Beide gelten, keine Aufteilung in zwei Fragen.
+- id: q30
+  query: Was droht einer Firma die sich nicht an die Regeln hält?
+  relevant:
+    - label: 235.1/art_51/abs_1      # EDÖB kann die Bearbeitung anpassen oder abbrechen
+      grade: 2
+    - label: 235.1/art_60/abs_1      # Busse bis 250 000 Franken
+      grade: 2
+    - label: 235.1/art_61/abs_1
+      grade: 1

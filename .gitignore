@@ -1,0 +1,17 @@
+target/
+*.class
+CLAUDE.md
+distile-templates.log
+.idea/
+.DS_Store
+
+# Vue
+node_modules/
+frontend/dist/
+
+# Embedding weights, geholt via scripts/fetch-model.sh
+models/
+
+# Eval
+eval/.venv/
+eval/__pycache__/

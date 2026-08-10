@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="120" viewBox="0 0 440 120" role="img" aria-label="LexSearch logo">
+  <title>LexSearch</title>
+  <!-- Magnifier lens containing three result columns -->
+  <g transform="translate(14,14)">
+    <circle cx="40" cy="40" r="34" fill="none" stroke="#8a919c" stroke-width="6"/>
+    <line x1="64" y1="64" x2="86" y2="86" stroke="#8a919c" stroke-width="8" stroke-linecap="round"/>
+    <!-- three columns: keyword | dense | hybrid -->
+    <rect x="24" y="34" width="9" height="26" rx="2.5" fill="#8a919c"/>
+    <rect x="36" y="24" width="9" height="36" rx="2.5" fill="#1d9e75"/>
+    <rect x="48" y="16" width="9" height="44" rx="2.5" fill="#7f77dd"/>
+  </g>
+  <!-- Wordmark -->
+  <text x="118" y="74" font-family="Helvetica, Arial, sans-serif" font-size="42" font-weight="600" fill="#8a919c">Lex<tspan fill="#7f77dd">Search</tspan></text>
+  <text x="120" y="98" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#8a919c" letter-spacing="0.5">keyword · dense · hybrid</text>
+</svg>

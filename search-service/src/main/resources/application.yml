@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: lexsearch
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/lexsearch}
+    username: ${SPRING_DATASOURCE_USERNAME:lexsearch}
+    password: ${SPRING_DATASOURCE_PASSWORD:lexsearch}
+  ai:
+    vectorstore:
+      pgvector:
+        # db/init.sql owns the schema, including the tsvector column that Spring AI
+        # knows nothing about.
+        initialize-schema: false
+        table-name: vector_store
+        dimensions: 768
+        distance-type: COSINE_DISTANCE
+
+lexsearch:
+  corpus-path: ${LEXSEARCH_CORPUSPATH:../data/fedlex}
+  # Every goldset*.yaml in here is served to the frontend, which uses it to mark the
+  # expected answers. Missing directory just means no marking, never a failed start.
+  goldset-path: ${LEXSEARCH_GOLDSETPATH:../data}
+  embedding:
+    # Defaults are for a local run from search-service/, after scripts/fetch-model.sh.
+    # The container image bakes the same files into /opt/model and overrides both.
+    model-uri: ${LEXSEARCH_EMBEDDING_MODELURI:file:../models/model.onnx}
+    tokenizer-uri: ${LEXSEARCH_EMBEDDING_TOKENIZERURI:file:../models/tokenizer.json}
+  search:
+    default-top-k: 10
+    # Both values are measured against both goldsets, not guessed. See
+    # SearchService.fuse and the fusion section of eval/results.md.
+    rrf-k: 5
+    keyword-weight: 0.2
+
+logging:
+  level:
+    org.korhan.lexsearch: INFO

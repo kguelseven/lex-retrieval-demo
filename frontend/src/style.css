@@ -1,0 +1,43 @@
+/* Colour carries meaning here, so the palette is built from roles rather than from a
+   set of pleasing swatches. Two hues only: the primary covers interaction and doubles
+   as the score scale, the verdict marks the goldset answer. Keeping those two far
+   apart is what stops "this was the right answer" from reading as "this scored well". */
+:root {
+  --bg: #f8fafc;
+  --panel: #ffffff;
+  --line: #e2e8f0;
+  --subtle: #eef2f7;
+  --ink: #0f172a;
+  --muted: #64748b;
+  /* Muted is the lightest text that still clears AA on the page background. On the
+     slightly darker --subtle it no longer does, so anything set on that fill uses
+     --muted-strong instead. */
+  --muted-strong: #475569;
+  --accent: #4f46e5;
+  --mark: #fde68a;
+  --verdict: #be185d;
+  --verdict-bg: #fdf2f8;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+mark {
+  background: var(--mark);
+  color: inherit;
+  padding: 0 1px;
+  border-radius: 2px;
+}
+
+a {
+  color: var(--accent);
+}
