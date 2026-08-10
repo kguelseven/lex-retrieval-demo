@@ -1,33 +1,3 @@
-# Zweites Evaluationsgoldset für LexSearch, Gegenstück zu data/goldset.yaml.
-#
-# Warum es dieses Set gibt
-#
-# Das Hauptgoldset stellt bewusst nur Laienfragen. Das ist richtig für die Frage,
-# ob semantische Suche etwas kann, misst die Keyword-Spalte aber ausserhalb ihres
-# Zwecks: bei 16 der 30 Laienfragen matcht sie kein einziges relevantes Ziel, ihre
-# Obergrenze liegt dort bei rund 0.367 nDCG@10 und kein Ranking-Verfahren kommt
-# darüber hinaus. Gemessen wurde sie mit 0.069.
-#
-# Dieses Set dreht die Regel um. Die Fragen sind so formuliert, wie eine juristische
-# Fachperson suchen würde, mit den Begriffen des Gesetzes. Erst beide Sets zusammen
-# belegen die Aussage der Demo: Semantik gewinnt beim Laienvokabular, Keyword gewinnt
-# beim exakten Fachbegriff.
-#
-# ---------------------------------------------------------------------------
-# Regeln für dieses Set
-#
-#   - Fachvokabular ist hier erwünscht, nicht verboten. Das ist der ganze Zweck.
-#   - Die Artikelüberschrift steht mit im Chunktext, siehe AkomaNtosoParser. Eine
-#     Frage, die nur eine Überschrift zitiert, misst deshalb bloss, ob die
-#     Überschrift im Chunk steht. Höchstens die Hälfte der Fragen darf so gebaut
-#     sein. Bei den übrigen zielt der Begriff in den Absatztext selbst.
-#     Zitiert die Überschrift: f01, f05, f07, f08, f11. Die anderen sieben nicht.
-#   - Nur fragen, was im Korpus geregelt ist, und Umlaute ausschreiben. Beides gilt
-#     unverändert aus dem Hauptgoldset.
-#   - grade 2: der Absatz beantwortet die Frage direkt.
-#     grade 1: der Absatz ist verwandt und wäre als Kontext nützlich.
-#   - Labels sprachneutral wie immer, `python eval/run_eval.py --validate` prüft sie.
-
 # --- Verzeichnis der Bearbeitungstätigkeiten --------------------------------
 
 - id: f01
@@ -37,10 +7,9 @@
       grade: 2
     - label: 235.1/art_12/abs_1
       grade: 1
-    - label: 235.1/art_12/abs_3      # dasselbe für den Auftragsbearbeiter
+    - label: 235.1/art_12/abs_3
       grade: 1
 
-# Zielt auf den Absatztext, die Überschrift nennt weder Ausnahme noch Schwelle.
 - id: f02
   query: Ausnahme von der Verzeichnispflicht für Unternehmen mit weniger als 250 Mitarbeitenden
   relevant:
@@ -54,7 +23,7 @@
   relevant:
     - label: 235.1/art_16/abs_2
       grade: 2
-    - label: 235.1/art_16/abs_1      # der Entscheid des Bundesrates selbst
+    - label: 235.1/art_16/abs_1
       grade: 1
     - label: 235.1/art_16/abs_3
       grade: 1
@@ -74,12 +43,11 @@
   relevant:
     - label: 235.1/art_9/abs_1
       grade: 2
-    - label: 235.1/art_9/abs_2       # Vergewisserungspflicht zur Datensicherheit
+    - label: 235.1/art_9/abs_2
       grade: 1
     - label: 235.11/art_7/abs_1
       grade: 1
 
-# Der Fachbegriff Unterbeauftragung kommt im Text nicht vor, die Sache schon.
 - id: f06
   query: Genehmigung des Verantwortlichen für die Übertragung der Bearbeitung an einen Dritten
   relevant:
@@ -93,7 +61,7 @@
   relevant:
     - label: 235.1/art_22/abs_1
       grade: 2
-    - label: 235.1/art_22/abs_2      # woraus sich das hohe Risiko ergibt
+    - label: 235.1/art_22/abs_2
       grade: 1
     - label: 235.1/art_22/abs_3
       grade: 1
@@ -105,12 +73,11 @@
       grade: 2
     - label: 235.1/art_24/abs_2
       grade: 2
-    - label: 235.1/art_24/abs_3      # Meldung des Auftragsbearbeiters
+    - label: 235.1/art_24/abs_3
       grade: 1
 
 # --- Auskunftsrecht ---------------------------------------------------------
 
-# Frist und Unentgeltlichkeit stehen nur im Absatztext, nicht in der Überschrift.
 - id: f09
   query: Unentgeltlichkeit der Auskunft und Frist von 30 Tagen
   relevant:
@@ -128,7 +95,7 @@
       grade: 2
     - label: 235.1/art_26/abs_2
       grade: 1
-    - label: 235.1/art_26/abs_4      # Begründungspflicht
+    - label: 235.1/art_26/abs_4
       grade: 1
 
 # --- Persönlichkeitsverletzung und Aufsicht ---------------------------------
@@ -138,7 +105,7 @@
   relevant:
     - label: 235.1/art_31/abs_1
       grade: 2
-    - label: 235.1/art_31/abs_2      # überwiegendes Interesse im Einzelnen
+    - label: 235.1/art_31/abs_2
       grade: 1
     - label: 235.1/art_30/abs_1
       grade: 1
@@ -148,5 +115,5 @@
   relevant:
     - label: 235.1/art_51/abs_1
       grade: 2
-    - label: 235.1/art_51/abs_5      # Verwarnung statt Massnahme
+    - label: 235.1/art_51/abs_5
       grade: 1
