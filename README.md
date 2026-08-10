@@ -9,7 +9,7 @@ Als Korpus habe ich das Schweizer Datenschutzgesetz (SR 235.1) und die Verordnun
 immer wieder dieselben Fragen.
 
 Wie das gebaut ist und was ich dabei gemessen habe, steht ausführlich im Blogpost:
-[Drei Suchverfahren, eine Frage ans Datenschutzgesetz: LexSearch](blog/lexsearch-bm25-semantisch-hybrid-datenschutzgesetz/).
+[Drei Suchverfahren, eine Frage ans Datenschutzgesetz: LexSearch](https://korhan.org/blog/lexsearch-bm25-semantisch-hybrid-datenschutzgesetz/).
 
 <img src="screenshot.png" alt="Screenshot LexSearch">
 
