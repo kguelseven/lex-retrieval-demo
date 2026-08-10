@@ -55,7 +55,7 @@ public class E5EmbeddingModel implements EmbeddingModel, AutoCloseable {
                 Map.of("padding", "true", "truncation", "true", "maxLength", "512"));
         this.environment = OrtEnvironment.getEnvironment();
         try (var options = new OrtSession.SessionOptions()) {
-            this.session = this.environment.createSession(modelResource.getContentAsByteArray(), options);
+            this.session = createSession(modelResource, options);
         }
         this.inputNames = this.session.getInputNames();
         if (!this.session.getOutputNames().contains(OUTPUT_NAME)) {
@@ -63,6 +63,21 @@ public class E5EmbeddingModel implements EmbeddingModel, AutoCloseable {
                     "Model does not expose " + OUTPUT_NAME + ", found " + this.session.getOutputNames());
         }
         this.dimensions = encode(List.of("dimension probe")).get(0).length;
+    }
+
+    /**
+     * The weights are handed to ONNX Runtime as a path, so they never enter the JVM heap.
+     * Passing the bytes instead is the shorter call and does not survive this model: the
+     * 1.1 GB of e5-base need one contiguous array plus the copy that reading it builds on
+     * the way, which blows the default container heap long before inference starts.
+     * <p>
+     * The byte route stays for resources without a file, such as a model on the classpath.
+     */
+    private OrtSession createSession(Resource modelResource, OrtSession.SessionOptions options) throws Exception {
+        if (modelResource.isFile()) {
+            return this.environment.createSession(modelResource.getFile().getAbsolutePath(), options);
+        }
+        return this.environment.createSession(modelResource.getContentAsByteArray(), options);
     }
 
     @Override
